@@ -24,10 +24,21 @@ def enhance_image(image: Image.Image, enhancement: EnhancementSettings) -> Image
         PIL.Image.Image: Enhanced RGB image.
     """
     pivot = numpy.asarray(enhancement.pivot_color, dtype=numpy.float32)
-    array = numpy.asarray(image.convert("RGB"), dtype=numpy.float32)
-    array = (array - pivot) * float(enhancement.contrast_factor) + float(enhancement.target_mean)
-    array = numpy.clip(array, 0.0, 255.0).astype(numpy.uint8)
-    result = Image.fromarray(array, mode="RGB")
+    source = image if image.mode == "RGB" else image.convert("RGB")
+    width, height = int(source.width), int(source.height)
+    row_step = max(1, min(512, height))
+    result = Image.new("RGB", (width, height))
+    contrast_factor = float(enhancement.contrast_factor)
+    target_mean = float(enhancement.target_mean)
+
+    for row_start in range(0, height, row_step):
+        row_end = min(height, row_start + row_step)
+        strip = source.crop((0, row_start, width, row_end))
+        array = numpy.asarray(strip, dtype=numpy.float32)
+        array = (array - pivot) * contrast_factor + target_mean
+        array = numpy.clip(array, 0.0, 255.0).astype(numpy.uint8)
+        result.paste(Image.fromarray(array, mode="RGB"), (0, row_start))
+
     result = result.filter(
         ImageFilter.UnsharpMask(
             radius=float(enhancement.unsharp_radius),

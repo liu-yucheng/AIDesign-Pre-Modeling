@@ -131,6 +131,7 @@ class TextureDatasetSettings:
         scale_factors (tuple[int, ...]): Integer area-reduction factors.
         input_margin (int): Source image margin in native pixels to crop before reduction.
         input_frame_index (int): Frame index for multi-frame source images.
+        pad_reduced_to_fit (bool): Whether to reflect-pad a reduced image that is smaller than the split needs.
         image_extensions (tuple[str, ...]): Supported input folder image extensions.
         enhancement (EnhancementSettings): Feature enhancement settings.
         filters (FilterSettings): Fragment quality filter settings.
@@ -148,6 +149,7 @@ class TextureDatasetSettings:
     scale_factors: tuple[int, ...]
     input_margin: int
     input_frame_index: int
+    pad_reduced_to_fit: bool
     image_extensions: tuple[str, ...]
     enhancement: EnhancementSettings
     filters: FilterSettings

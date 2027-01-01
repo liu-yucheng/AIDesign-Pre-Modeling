@@ -12,6 +12,7 @@
     ],
     "input_margin": 16,
     "input_frame_index": 0,
+    "pad_reduced_to_fit": false,
     "image_extensions": [
         ".bmp",
         ".jpeg",

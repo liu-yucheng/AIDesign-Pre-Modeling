@@ -67,8 +67,10 @@ dataset builder, and writes the operation log.
    Explicit entries can be single very large monolithic image files or folders.
 3. Load each source image frame with `sources.load_source_image`, crop the configured native margin,
    and convert the frame to RGB.
-4. For each scale factor, apply integer area reduction, then apply contrast stretching, mean
-   re-centering, and unsharp masking with `enhancement.enhance_image`.
+4. For each scale factor, apply integer area reduction.
+   When `pad_reduced_to_fit` is enabled, reflect-pad a reduced image that is smaller than
+   the configured split needs.
+   Then apply contrast stretching, mean re-centering, and unsharp masking with `enhancement.enhance_image`.
 5. Divide the reduced image into spatial blocks and select the block role from the rotated role
    pattern.
 6. Use the sampling module to sample spread positions, compute fragment features, apply quality
