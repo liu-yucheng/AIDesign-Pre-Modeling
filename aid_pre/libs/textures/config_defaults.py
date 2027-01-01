@@ -28,6 +28,9 @@ DEFAULT_FILTERS = {
 }
 """Default fragment quality filter configuration."""
 
+DEFAULT_PAD_REDUCED_TO_FIT = False
+"""Default switch for reflected padding of small reduced images."""
+
 DEFAULT_IMAGE_EXTENSIONS = [".bmp", ".jpeg", ".jpg", ".png", ".tif", ".tiff"]
 """Default supported image file extensions."""
 

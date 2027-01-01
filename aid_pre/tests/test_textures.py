@@ -12,6 +12,7 @@ from PIL import Image
 
 from aid_pre.libs.textures import (
     augmentation,
+    builder,
     config_defaults,
     enhancement,
     features,
@@ -156,12 +157,25 @@ class TestImageFeatures(unittest.TestCase):
         assert float(sheet[3, 14, 0]) == pytest.approx(20.0)
         assert float(sheet[14, 3, 0]) == pytest.approx(30.0)
 
+    def test_pad_reduced_image_reaches_minimum_size(self):
+        """Tests that reflected padding reaches the minimum split dimensions."""
+        array = numpy.arange(3 * 5 * 3, dtype=numpy.uint8).reshape((3, 5, 3))
+        image = Image.fromarray(array, mode="RGB")
+        padded, pad_info = builder._pad_reduced_image(image, 7, 9)
+        assert padded.size == (7, 9)
+        assert pad_info == (1, 1, 3, 3)
+        padded_array = numpy.asarray(padded)
+        assert numpy.array_equal(padded_array[3:6, 1:6, :], array)
+        assert numpy.array_equal(padded_array[2, 1:6, :], array[1, :, :])
+        assert numpy.array_equal(padded_array[6, 1:6, :], array[1, :, :])
+
     def test_parse_config_and_resolve_sources(self):
         """Tests configuration parsing and source image resolution."""
         raw_config = {
             "input_paths": [str(_SOURCE_PATH / "source_1.jpg"), str(_SOURCE_PATH)],
             "output_folder": str(_TEST_DATA_PATH / "unused_output"),
             "scale_factors": [2, 4],
+            "pad_reduced_to_fit": True,
             "sampling": {
                 "manual_seed": 20261222,
                 "quotas": {"train": {"2": 1}},
@@ -172,6 +186,7 @@ class TestImageFeatures(unittest.TestCase):
         assert settings.scale_factors == (2, 4)
         assert settings.sampling.manual_seed == 20261222
         assert settings.input_frame_index == 0
+        assert settings.pad_reduced_to_fit is True
 
         resolved_again = sources.resolve_input_images(
             settings.input_paths, settings.input_folder, settings.image_extensions

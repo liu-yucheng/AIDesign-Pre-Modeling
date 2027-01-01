@@ -10,6 +10,7 @@
     ],
     "input_margin": 8,
     "input_frame_index": 0,
+    "pad_reduced_to_fit": false,
     "image_extensions": [
         ".jpg",
         ".jpeg",
