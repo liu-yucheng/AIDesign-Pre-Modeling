@@ -43,6 +43,7 @@ The `texture_dataset_config.json` file contains the following fields:
 - `scale_factors` is the list of integer area-reduction factors for the scale pyramid.
 - `input_margin` is the source image margin in native pixels to crop before reduction.
 - `input_frame_index` is the frame index for multi-frame source images.
+- `pad_reduced_to_fit` enables reflected padding when a reduced image is smaller than the split needs.
 - `image_extensions` is the list of supported input folder image file extensions.
 - `enhancement` holds `enabled`, `pivot_color`, `contrast_factor`, `target_mean`, `unsharp_radius`,
   `unsharp_percent`, and `unsharp_threshold`.
