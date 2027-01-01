@@ -52,6 +52,7 @@ path-name:
 
 - Integrated texture dataset building from one or more very large monolithic source images or folders.
 - Multi-scale fragment extraction with integer area reduction at configured scale factors.
+- Optional reflected padding of small reduced images to fit the configured spatial split.
 - Optional multi-frame source selection with `input_frame_index`.
 - Per-channel contrast stretching, mean re-centering, and unsharp-mask feature enhancement.
 - Fragment quality filtering with luminance, gradient, dark speck, and warmth rules.

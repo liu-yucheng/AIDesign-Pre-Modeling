@@ -68,6 +68,7 @@ def parse_texture_dataset_config(
     )
     input_margin = max(0, int(raw_config.get("input_margin", 16)))
     input_frame_index = max(0, int(raw_config.get("input_frame_index", 0)))
+    pad_reduced_to_fit = bool(raw_config.get("pad_reduced_to_fit", False))
     image_extensions = config_sections.parse_extensions(
         raw_config.get("image_extensions", defaults.DEFAULT_IMAGE_EXTENSIONS)
     )
@@ -87,6 +88,7 @@ def parse_texture_dataset_config(
         scale_factors=scale_factors,
         input_margin=input_margin,
         input_frame_index=input_frame_index,
+        pad_reduced_to_fit=pad_reduced_to_fit,
         image_extensions=image_extensions,
         enhancement=enhancement,
         filters=filters,

@@ -108,6 +108,7 @@ def create_manifest(
         "scale_note": "Stack factor s means a fragment covers s * fragment_resolution native pixels per side.",
         "input_margin": int(settings.input_margin),
         "input_frame_index": int(settings.input_frame_index),
+        "pad_reduced_to_fit": bool(settings.pad_reduced_to_fit),
         "enhancement": dataclasses.asdict(settings.enhancement),
         "filters": dataclasses.asdict(settings.filters),
         "split_scheme": dataclasses.asdict(settings.split),

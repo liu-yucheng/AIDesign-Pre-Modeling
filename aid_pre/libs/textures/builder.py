@@ -9,6 +9,7 @@ import random
 import typing
 
 import numpy
+from PIL import Image
 
 from aid_pre.libs import utils
 from aid_pre.libs.textures import config as texture_config
@@ -58,6 +59,7 @@ def _log_settings(
     utils.logln(logs, f"Scale factors: {list(settings.scale_factors)}")
     utils.logln(logs, f"Input margin: {settings.input_margin}")
     utils.logln(logs, f"Input frame index: {settings.input_frame_index}")
+    utils.logln(logs, f"Pad reduced images to fit: {settings.pad_reduced_to_fit}")
     utils.logln(logs, f"Feature enhancement enabled: {settings.enhancement.enabled}")
     utils.logln(logs, f"Dihedral augmentation: {settings.augmentation.dihedral}")
     utils.logln(logs, f"Random seed: {seed}")
@@ -103,6 +105,37 @@ def _create_statistics(settings: TextureDatasetSettings) -> tuple[dict, dict, di
     accumulators = {role: manifest_tools.FeatureAccumulator() for role in SUPPORTED_ROLES}
     preview_fragments: dict[str, list[numpy.ndarray]] = {role: [] for role in SUPPORTED_ROLES}
     return counts, rejected, accumulators, preview_fragments
+
+
+def _pad_reduced_image(
+    reduced_image: Image.Image,
+    minimum_width: int,
+    minimum_height: int,
+) -> tuple[Image.Image, tuple[int, int, int, int]]:
+    """Reflect-pad a reduced image to reach the minimum split dimensions.
+
+    Args:
+        reduced_image (Image.Image): Reduced Pillow image.
+        minimum_width (int): Minimum required width in reduced pixels.
+        minimum_height (int): Minimum required height in reduced pixels.
+
+    Returns:
+        tuple[Image.Image, tuple[int, int, int, int]]: Padded image and the left, right, top, and bottom pad values.
+    """
+    width, height = int(reduced_image.width), int(reduced_image.height)
+    pad_width = max(0, int(minimum_width) - width)
+    pad_height = max(0, int(minimum_height) - height)
+    left = pad_width // 2
+    right = pad_width - left
+    top = pad_height // 2
+    bottom = pad_height - top
+    pad_info = (left, right, top, bottom)
+    if pad_width == 0 and pad_height == 0:
+        return reduced_image, pad_info
+    array = numpy.asarray(reduced_image.convert("RGB"), dtype=numpy.uint8)
+    padded = numpy.pad(array, ((top, bottom), (left, right), (0, 0)), mode="reflect")
+    result = Image.fromarray(padded, mode="RGB")
+    return result, pad_info
 
 
 def _process_image_scale(
@@ -259,13 +292,31 @@ def build_dataset(settings: TextureDatasetSettings, logs: typing.Iterable[typing
         for scale_factor in settings.scale_factors:
             expected_width = cropped_image.width // scale_factor
             expected_height = cropped_image.height // scale_factor
-            if expected_width < settings.fragment_resolution or expected_height < settings.fragment_resolution:
+            if not settings.pad_reduced_to_fit and (
+                expected_width < settings.fragment_resolution or expected_height < settings.fragment_resolution
+            ):
                 utils.logln(
                     log_list,
                     f"-- Skipped image {image_path.name} at scale {scale_factor}: reduced size is too small",
                 )
                 continue
-            reduced_image = cropped_image.reduce(scale_factor) if scale_factor > 1 else cropped_image.copy()
+            reduced_image = cropped_image.reduce(scale_factor) if scale_factor > 1 else cropped_image
+            if settings.pad_reduced_to_fit:
+                minimum_width = settings.fragment_resolution
+                minimum_height = settings.split.block_count * settings.fragment_resolution
+                if reduced_image.width < minimum_width or reduced_image.height < minimum_height:
+                    original_size = (int(reduced_image.width), int(reduced_image.height))
+                    reduced_image, pad_info = _pad_reduced_image(
+                        reduced_image,
+                        minimum_width,
+                        minimum_height,
+                    )
+                    utils.logln(
+                        log_list,
+                        f"-- Reflected reduced image {image_path.name} at scale {scale_factor}: "
+                        f"original size {original_size}, padded size "
+                        f"({reduced_image.width}, {reduced_image.height}), pad values {pad_info}",
+                    )
             if settings.enhancement.enabled:
                 reduced_image = enhancement.enhance_image(reduced_image, settings.enhancement)
             image_array = numpy.asarray(reduced_image, dtype=numpy.uint8)

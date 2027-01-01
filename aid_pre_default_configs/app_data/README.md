@@ -35,6 +35,7 @@ Configuration item descriptions are listed below.
 - `scale_factors`. Integer area-reduction factors for the scale pyramid. Type `list[int]`. Range [1, ).
 - `input_margin`. Source image margin in native pixels to crop before reduction. Type `int`. Range [0, ).
 - `input_frame_index`. Frame index for multi-frame source images. Type `int`. Range [0, ).
+- `pad_reduced_to_fit`. Whether to reflect-pad a reduced image that is smaller than the split needs. Type `bool`.
 - `image_extensions`. Supported folder image file extensions. Type `list[str]`.
 - `enhancement`. Type `dict`.
   - `enabled`. Whether to apply feature enhancement. Type `bool`.
